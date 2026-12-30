@@ -1,0 +1,343 @@
+N Lcom/hkmc/wifisettings/NemWifi; com/hkmc/wifisettings/NemWifi.smali 281
+.class final Lcom/hkmc/wifisettings/NemWifi;
+.super Ljava/lang/Object;
+.source "NemWifi.java"
+
+# interfaces
+.implements Ljava/lang/Runnable;
+
+
+# static fields
+.field static final NONE:I = -0x1
+
+.field static final POLLS:I = 0x1e
+
+.field static final POLL_MS:J = 0x64L
+
+.field static final TAG:Ljava/lang/String; = "NemWifi"
+
+.field private static pending:Lcom/hkmc/wifisettings/NemWifi;
+
+
+# instance fields
+.field private final config:Landroid/net/wifi/WifiConfiguration;
+
+.field private final handler:Landroid/os/Handler;
+
+.field private final id:I
+
+.field private final listener:Landroid/net/wifi/WifiManager$ActionListener;
+
+.field private polls:I
+
+.field private final wm:Landroid/net/wifi/WifiManager;
+
+
+# direct methods
+.method private constructor <init>(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+    .registers 7
+
+    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
+
+    new-instance v0, Landroid/os/Handler;
+
+    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
+
+    move-result-object v1
+
+    invoke-direct {v0, v1}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
+
+    iput-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->handler:Landroid/os/Handler;
+
+    const/16 v0, 0x1e
+
+    iput v0, p0, Lcom/hkmc/wifisettings/NemWifi;->polls:I
+
+    iput-object p1, p0, Lcom/hkmc/wifisettings/NemWifi;->wm:Landroid/net/wifi/WifiManager;
+
+    iput p2, p0, Lcom/hkmc/wifisettings/NemWifi;->id:I
+
+    iput-object p3, p0, Lcom/hkmc/wifisettings/NemWifi;->config:Landroid/net/wifi/WifiConfiguration;
+
+    iput-object p4, p0, Lcom/hkmc/wifisettings/NemWifi;->listener:Landroid/net/wifi/WifiManager$ActionListener;
+
+    return-void
+.end method
+
+.method static cancel()V
+    .registers 1
+
+    const/4 v0, 0x0
+
+    sput-object v0, Lcom/hkmc/wifisettings/NemWifi;->pending:Lcom/hkmc/wifisettings/NemWifi;
+
+    return-void
+.end method
+
+.method private connect()V
+    .registers 4
+
+    iget-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->config:Landroid/net/wifi/WifiConfiguration;
+
+    if-eqz v0, :cond_c
+
+    iget-object v1, p0, Lcom/hkmc/wifisettings/NemWifi;->wm:Landroid/net/wifi/WifiManager;
+
+    iget-object v2, p0, Lcom/hkmc/wifisettings/NemWifi;->listener:Landroid/net/wifi/WifiManager$ActionListener;
+
+    invoke-virtual {v1, v0, v2}, Landroid/net/wifi/WifiManager;->connect(Landroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+
+    goto :goto_15
+
+    :cond_c
+    iget-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->wm:Landroid/net/wifi/WifiManager;
+
+    iget v1, p0, Lcom/hkmc/wifisettings/NemWifi;->id:I
+
+    iget-object v2, p0, Lcom/hkmc/wifisettings/NemWifi;->listener:Landroid/net/wifi/WifiManager$ActionListener;
+
+    invoke-virtual {v0, v1, v2}, Landroid/net/wifi/WifiManager;->connect(ILandroid/net/wifi/WifiManager$ActionListener;)V
+
+    :goto_15
+    return-void
+.end method
+
+.method static connect(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiManager$ActionListener;)V
+    .registers 5
+
+    new-instance v0, Lcom/hkmc/wifisettings/NemWifi;
+
+    const/4 v1, 0x0
+
+    invoke-direct {v0, p0, p1, v1, p2}, Lcom/hkmc/wifisettings/NemWifi;-><init>(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+
+    invoke-direct {v0}, Lcom/hkmc/wifisettings/NemWifi;->start()V
+
+    return-void
+.end method
+
+.method static connect(Landroid/net/wifi/WifiManager;Landroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+    .registers 5
+
+    new-instance v0, Lcom/hkmc/wifisettings/NemWifi;
+
+    iget v1, p1, Landroid/net/wifi/WifiConfiguration;->networkId:I
+
+    invoke-direct {v0, p0, v1, p1, p2}, Lcom/hkmc/wifisettings/NemWifi;-><init>(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+
+    invoke-direct {v0}, Lcom/hkmc/wifisettings/NemWifi;->start()V
+
+    return-void
+.end method
+
+.method private joined()I
+    .registers 2
+
+    iget-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->wm:Landroid/net/wifi/WifiManager;
+
+    invoke-virtual {v0}, Landroid/net/wifi/WifiManager;->getConnectionInfo()Landroid/net/wifi/WifiInfo;
+
+    move-result-object v0
+
+    if-nez v0, :cond_a
+
+    const/4 v0, -0x1
+
+    goto :goto_e
+
+    :cond_a
+    invoke-virtual {v0}, Landroid/net/wifi/WifiInfo;->getNetworkId()I
+
+    move-result v0
+
+    :goto_e
+    return v0
+.end method
+
+.method private start()V
+    .registers 4
+
+    invoke-static {}, Lcom/hkmc/wifisettings/NemWifi;->cancel()V
+
+    invoke-direct {p0}, Lcom/hkmc/wifisettings/NemWifi;->joined()I
+
+    move-result v0
+
+    const/4 v1, -0x1
+
+    if-eq v0, v1, :cond_38
+
+    iget v1, p0, Lcom/hkmc/wifisettings/NemWifi;->id:I
+
+    if-ne v0, v1, :cond_f
+
+    goto :goto_38
+
+    :cond_f
+    new-instance v1, Ljava/lang/StringBuilder;
+
+    const-string v2, "leaving network "
+
+    invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+
+    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    const-string v1, " first"
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
+
+    move-result-object v0
+
+    const-string v1, "NemWifi"
+
+    invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+
+    sput-object p0, Lcom/hkmc/wifisettings/NemWifi;->pending:Lcom/hkmc/wifisettings/NemWifi;
+
+    iget-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->wm:Landroid/net/wifi/WifiManager;
+
+    invoke-virtual {v0}, Landroid/net/wifi/WifiManager;->disconnect()Z
+
+    iget-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->handler:Landroid/os/Handler;
+
+    const-wide/16 v1, 0x64
+
+    invoke-virtual {v0, p0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+
+    :cond_38
+    :goto_38
+    invoke-direct {p0}, Lcom/hkmc/wifisettings/NemWifi;->connect()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public run()V
+    .registers 5
+
+    sget-object v0, Lcom/hkmc/wifisettings/NemWifi;->pending:Lcom/hkmc/wifisettings/NemWifi;
+
+    if-eq v0, p0, :cond_5
+
+    return-void
+
+    :cond_5
+    invoke-direct {p0}, Lcom/hkmc/wifisettings/NemWifi;->joined()I
+
+    move-result v0
+
+    const/4 v1, -0x1
+
+    const-wide/16 v2, 0x64
+
+    if-eq v0, v1, :cond_1c
+
+    iget v0, p0, Lcom/hkmc/wifisettings/NemWifi;->polls:I
+
+    add-int/lit8 v0, v0, -0x1
+
+    iput v0, p0, Lcom/hkmc/wifisettings/NemWifi;->polls:I
+
+    if-lez v0, :cond_1c
+
+    iget-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->handler:Landroid/os/Handler;
+
+    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+
+    :cond_1c
+    iget v0, p0, Lcom/hkmc/wifisettings/NemWifi;->polls:I
+
+    if-lez v0, :cond_29
+
+    const/4 v0, 0x0
+
+    iput v0, p0, Lcom/hkmc/wifisettings/NemWifi;->polls:I
+
+    iget-object v0, p0, Lcom/hkmc/wifisettings/NemWifi;->handler:Landroid/os/Handler;
+
+    invoke-virtual {v0, p0, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+
+    return-void
+
+    :cond_29
+    const/4 v0, 0x0
+
+    sput-object v0, Lcom/hkmc/wifisettings/NemWifi;->pending:Lcom/hkmc/wifisettings/NemWifi;
+
+    invoke-direct {p0}, Lcom/hkmc/wifisettings/NemWifi;->connect()V
+
+    return-void
+.end method
+
+C Lcom/hkmc/wifisettings/WifiClientSettings;
+K b(Landroid/net/wifi/WifiConfiguration;)V
+M 574e642ce09810e5 0 1
+H 34 35 32 37 c41172d0d96bc18d 1
+invoke-static {v1, v0, v2}, Lcom/hkmc/wifisettings/NemWifi;->connect(Landroid/net/wifi/WifiManager;Landroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+K cb()V
+M 3c2f6b5ec7527d99 0 2
+H 60 61 58 63 5cf1d83a006ff3e3 1
+invoke-static {v0, v1, v2}, Lcom/hkmc/wifisettings/NemWifi;->connect(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiManager$ActionListener;)V
+H 98 99 96 101 a8a2ab500a99243e 1
+invoke-static {v0, v1, v2}, Lcom/hkmc/wifisettings/NemWifi;->connect(Landroid/net/wifi/WifiManager;Landroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+K onPause()V
+M 51c8d9f33d362db3 0 1
+H 74 74 72 76 059d86d8845a4ee2 1
+invoke-static {}, Lcom/hkmc/wifisettings/NemWifi;->cancel()V
+K onResume()V
+M da3e9d8ef64fddd8 0 1
+H 86 87 84 89 8d71f8efb1d03f58 1
+invoke-static {v0, v1, v2}, Lcom/hkmc/wifisettings/NemWifi;->connect(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiManager$ActionListener;)V
+E
+C Lcom/hkmc/wifisettings/bi;
+K onClick(Landroid/content/DialogInterface;I)V
+M 730e3cae6e22ecd7 0 1
+H 30 31 28 33 5a464fb9993af464 1
+invoke-static {v0, v1, v2}, Lcom/hkmc/wifisettings/NemWifi;->connect(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiManager$ActionListener;)V
+E
+C Lcom/hkmc/wifisettings/bt;
+K onClick(Landroid/content/DialogInterface;I)V
+M 5e36f2024dc9a2ad 0 1
+H 15 15 13 17 96ebc20b6cd6c46a 1
+invoke-static {}, Lcom/hkmc/wifisettings/NemWifi;->cancel()V
+E
+R Landroid/net/wifi/WifiConfiguration; networkId:I
+R Landroid/net/wifi/WifiInfo; getNetworkId()I
+R Landroid/net/wifi/WifiManager; connect(ILandroid/net/wifi/WifiManager$ActionListener;)V
+R Landroid/net/wifi/WifiManager; connect(Landroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+R Landroid/net/wifi/WifiManager; disconnect()Z
+R Landroid/net/wifi/WifiManager; getConnectionInfo()Landroid/net/wifi/WifiInfo;
+R Landroid/os/Handler; <init>(Landroid/os/Looper;)V
+R Landroid/os/Handler; postDelayed(Ljava/lang/Runnable;J)Z
+R Landroid/os/Looper; getMainLooper()Landroid/os/Looper;
+R Landroid/util/Log; i(Ljava/lang/String;Ljava/lang/String;)I
+R Lcom/hkmc/wifisettings/NemWifi; <init>(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+R Lcom/hkmc/wifisettings/NemWifi; cancel()V
+R Lcom/hkmc/wifisettings/NemWifi; config:Landroid/net/wifi/WifiConfiguration;
+R Lcom/hkmc/wifisettings/NemWifi; connect()V
+R Lcom/hkmc/wifisettings/NemWifi; connect(Landroid/net/wifi/WifiManager;ILandroid/net/wifi/WifiManager$ActionListener;)V
+R Lcom/hkmc/wifisettings/NemWifi; connect(Landroid/net/wifi/WifiManager;Landroid/net/wifi/WifiConfiguration;Landroid/net/wifi/WifiManager$ActionListener;)V
+R Lcom/hkmc/wifisettings/NemWifi; handler:Landroid/os/Handler;
+R Lcom/hkmc/wifisettings/NemWifi; id:I
+R Lcom/hkmc/wifisettings/NemWifi; joined()I
+R Lcom/hkmc/wifisettings/NemWifi; listener:Landroid/net/wifi/WifiManager$ActionListener;
+R Lcom/hkmc/wifisettings/NemWifi; pending:Lcom/hkmc/wifisettings/NemWifi;
+R Lcom/hkmc/wifisettings/NemWifi; polls:I
+R Lcom/hkmc/wifisettings/NemWifi; start()V
+R Lcom/hkmc/wifisettings/NemWifi; wm:Landroid/net/wifi/WifiManager;
+R Ljava/lang/Object; <init>()V
+R Ljava/lang/StringBuilder; <init>(Ljava/lang/String;)V
+R Ljava/lang/StringBuilder; append(I)Ljava/lang/StringBuilder;
+R Ljava/lang/StringBuilder; append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+R Ljava/lang/StringBuilder; toString()Ljava/lang/String;
